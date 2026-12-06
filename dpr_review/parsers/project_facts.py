@@ -17,7 +17,7 @@ METHOD = "parser:project_facts"
 CH = r"(\d{1,4}\s*\+\s*\d{3})"
 KM = r"(\d{1,3}\s?\.\s?\d{1,3})\s*km"
 
-# "Design Ch. 116+670 to Design Ch. 172+900", "Design Chainage km 116+670 to km 172+900"
+# "Design Ch. 12+345 to Design Ch. 15+800", "Design Chainage km 12+345 to km 15+800"
 SPAN_RE = re.compile(rf"design\s+ch(?:ainage)?\.?\s*(?:km\s*)?{CH}\s*(?:to|-|–)\s*(?:design\s+ch(?:ainage)?\.?\s*)?(?:km\s*)?{CH}",
                      re.IGNORECASE)
 # table row: From chainage ... To chainage ... length (km) — accepted only if the three are self-consistent

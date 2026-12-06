@@ -29,7 +29,7 @@ def to_metres(value: float, unit: str) -> float:
 
 
 def parse_length(text: str) -> float | None:
-    """'7000 mm' -> 7.0 ; '1.5 m' -> 1.5 ; '56.228 km' -> 56228.0 (metres)."""
+    """'7000 mm' -> 7.0 ; '1.5 m' -> 1.5 ; '12.345 km' -> 12345.0 (metres)."""
     m = re.search(r"([-+]?\d[\d,]*(?:\.\d+)?)\s*(mm|cm|km|metres?|meters?|m)\b", text, re.IGNORECASE)
     if not m:
         return None

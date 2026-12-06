@@ -1,9 +1,9 @@
-"""Chainage normaliser. All chainages are stored as integer metres (km 116+670 -> 116670)."""
+"""Chainage normaliser. All chainages are stored as integer metres (km 12+345 -> 12345)."""
 from __future__ import annotations
 
 import re
 
-# 116+670, 116 + 670, Km 116+670.5 ; not part of a longer number
+# 12+345, 116 + 670, Km 12+345.5 ; not part of a longer number
 PLUS_RE = re.compile(r"(?<![\d.+])(\d{1,4})\s*\+\s*(\d{3})(?:\.\d+)?(?!\d)")
 # Km 116.670 / Ch. 116.67 / chainage 116.670 (decimal km needs an explicit prefix, else it's just a number)
 KM_DEC_RE = re.compile(r"\b(?:km|ch\.?|chainage)\s*[:.]?\s*(\d{1,4})\.(\d{1,3})(?!\d)", re.IGNORECASE)
@@ -25,5 +25,5 @@ def find_chainages(text: str) -> list[tuple[int, tuple[int, int]]]:
 
 
 def fmt(metres: int) -> str:
-    """116670 -> '116+670'."""
+    """12345 -> '12+345'."""
     return f"{metres // 1000}+{metres % 1000:03d}"

@@ -2,7 +2,7 @@
 
 CAD exports often carry text that is never rendered: blocks from other sheets scaled to zero (font size 0,
 all glyphs collapsed onto one point). It is still in the PDF text layer, so naive extraction reads labels that
-are not on the drawing. On the NH-753B TCS set, three sheets carry ~10,400 such spans each. Everything that
+are not on the drawing. On the CAD-exported TCS set, three sheets carry ~10,400 such spans each. Everything that
 reads text for validation must go through these helpers.
 """
 from __future__ import annotations

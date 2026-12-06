@@ -19,7 +19,7 @@ from .models import Evidence
 OUT_DIR = config.STORAGE_DIR / "report" / "evidence"
 TOKEN_RES = [
     re.compile(r"\b\d{1,3}\+\d{3}\b"),                     # chainage
-    re.compile(r"\b\d+\.\d+\s*(?:km|m)\b", re.I),          # 56.228 km / 5.50 m
+    re.compile(r"\b\d+\.\d+\s*(?:km|m)\b", re.I),          # 12.345 km / 5.50 m
     re.compile(r"\b\d{3,5}\b"),                            # dimension in mm / count / length
 ]
 MAX_HITS = 6

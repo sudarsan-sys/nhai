@@ -12,7 +12,7 @@
   select: {entity_type: tcs_drawing, attribute: "width:median"}
   where: {title_not_regex: "VUP|UNDERPASS|RE ?WALL|RS ?WALL|FLYOVER|DEPRESSED"}
   expect: {op: eq, ref: "standard:median_width_njcb_m", scale: 1000, tol: 1}
-  requirement: "Schedule B cl. 1.2.1 (IRC:119-2015 cl. 5.9): median incl. kerb shyness 1.61 m"
+  requirement: "Median width on the drawing equals the value required by the project's Schedule B"
   severity: Major
   action: Set the median width to the Schedule B value or record an approved deviation.
 
@@ -21,7 +21,7 @@
   select: {entity_type: tcs_drawing, attribute: "width:median"}
   where: {title_regex: "VUP|UNDERPASS|RE ?WALL|RS ?WALL"}
   expect: {op: eq, ref: "standard:median_width_underpass_m", scale: 1000, tol: 1}
-  requirement: "Schedule B cl. 1.2.1: at underpasses and their approaches the median shall be 2.50 m"
+  requirement: "Median width at underpass approaches equals the value required by the project's Schedule B"
   severity: Major
   action: Set the median width at underpass approaches to the Schedule B value.
 
@@ -30,7 +30,7 @@
   select: {entity_type: tcs_drawing, attribute: "width:paved_shoulder"}
   where: {title_regex: "EMBANKMENT", title_not_regex: "BUILT"}
   expect: {op: eq, ref: "standard:paved_shoulder_width_open_m", scale: 1000, tol: 1}
-  requirement: "Schedule B cl. 2.5.5 (IRC:SP:84-2019 cl. 2.6): 1.5 m paved shoulders in open country"
+  requirement: "Paved shoulder width in open-country embankment sections meets the project's Schedule B"
   severity: Major
   action: Correct the paved shoulder width.
 
@@ -39,7 +39,7 @@
   select: {entity_type: tcs_drawing, attribute: "side_slope"}
   where: {title_regex: "EMBANKMENT"}
   expect: {op: min, ref: "standard:side_slope_max_h"}
-  requirement: "Schedule B p.24, citing IRC:SP:84-2019 cl. 4.2: side slopes not steeper than 2H:1V"
+  requirement: "Embankment side slope is not steeper than the limit in the project's Schedule B"
   severity: Advisory
   confidence: 0.5   # the drawing reader cannot yet tell whether the slope belongs to the embankment or a drain
   action: Verify where this slope applies; if it is the embankment, provide a retaining structure or flatten it.
@@ -48,7 +48,7 @@
   title: Design subgrade CBR on drawings within Schedule B range
   select: {entity_type: tcs_drawing, attribute: "design_cbr_pct"}
   expect: {op: between, ref: "standard:subgrade_cbr_min_pct", ref_max: "standard:subgrade_cbr_max_pct"}
-  requirement: "Schedule B cl. 5.2.1: subgrade CBR minimum 8 %, maximum 10 %"
+  requirement: "Design subgrade CBR lies within the range in the project's Schedule B"
   severity: Major
   action: Use a design CBR within the Schedule B range.
 
@@ -56,7 +56,7 @@
   title: Flexible pavement design life ≥ Schedule B minimum
   select: {entity_type: project, attribute: "pavement_design_life_years"}
   expect: {op: min, ref: "standard:flexible_design_period_min_years"}
-  requirement: "Schedule B cl. 5.2.1: flexible pavement designed for a minimum design period of 20 years"
+  requirement: "Flexible pavement design life is at least the minimum in the project's Schedule B"
   severity: Critical
   action: Redesign the pavement for at least the Schedule B design period.
 
@@ -65,7 +65,7 @@
   select: {entity_type: structure, attribute: "vertical_clearance_m"}
   where: {sibling: {type: "^vup$"}}
   expect: {op: min, ref: "standard:vup_vertical_clearance_m"}
-  requirement: "Schedule B underpass clearance table (p.7): VUP vertical clearance 5.50 m"
+  requirement: "VUP vertical clearance is at least the value in the project's Schedule B underpass clearance table"
   severity: Critical
   action: Increase the vertical clearance to the Schedule B minimum.
 
@@ -74,7 +74,7 @@
   select: {entity_type: structure, attribute: "clear_span_m"}
   where: {sibling: {type: "^vup$"}}
   expect: {op: min, ref: "standard:vup_horizontal_clearance_m"}
-  requirement: "Schedule B underpass clearance table (p.7): VUP horizontal clearance 20.00 m"
+  requirement: "VUP horizontal clearance is at least the value in the project's Schedule B underpass clearance table"
   severity: Critical
   action: Increase the clear span to the Schedule B minimum.
 
@@ -83,7 +83,7 @@
   select: {entity_type: structure, attribute: "vertical_clearance_m"}
   where: {sibling: {type: "^lvup$"}}
   expect: {op: min, ref: "standard:lvup_vertical_clearance_m"}
-  requirement: "Schedule B underpass clearance table (p.7): LVUP vertical clearance 4.00 m"
+  requirement: "LVUP vertical clearance is at least the value in the project's Schedule B underpass clearance table"
   severity: Critical
   action: Increase the vertical clearance to the Schedule B minimum.
 
@@ -92,7 +92,7 @@
   select: {entity_type: structure, attribute: "clear_span_m"}
   where: {sibling: {type: "^lvup$"}}
   expect: {op: min, ref: "standard:lvup_horizontal_clearance_m"}
-  requirement: "Schedule B underpass clearance table (p.7): LVUP horizontal clearance 12.00 m"
+  requirement: "LVUP horizontal clearance is at least the value in the project's Schedule B underpass clearance table"
   severity: Critical
   action: Increase the clear span to the Schedule B minimum.
 
@@ -101,7 +101,7 @@
   select: {entity_type: structure, attribute: "vertical_clearance_m"}
   where: {sibling: {type: "^svup$"}}
   expect: {op: min, ref: "standard:svup_vertical_clearance_m"}
-  requirement: "Schedule B underpass clearance table (p.7): SVUP vertical clearance 4.00 m"
+  requirement: "SVUP vertical clearance is at least the value in the project's Schedule B underpass clearance table"
   severity: Critical
   action: Increase the vertical clearance to the Schedule B minimum.
 
@@ -110,6 +110,6 @@
   select: {entity_type: structure, attribute: "clear_span_m"}
   where: {sibling: {type: "^svup$"}}
   expect: {op: min, ref: "standard:svup_horizontal_clearance_m"}
-  requirement: "Schedule B underpass clearance table (p.7): SVUP horizontal clearance 7.00 m"
+  requirement: "SVUP horizontal clearance is at least the value in the project's Schedule B underpass clearance table"
   severity: Critical
   action: Increase the clear span to the Schedule B minimum.
