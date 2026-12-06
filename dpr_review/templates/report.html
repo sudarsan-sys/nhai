@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DPR review — observation report</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm; }
+  :root { --ink:#1f2937; --muted:#64748b; --line:#e2e8f0; --crit:#b91c1c; --major:#c2410c; --minor:#a16207; --adv:#475569; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 18pt; margin: 0 0 2pt; }
+  h2 { font-size: 13pt; margin: 18pt 0 6pt; border-bottom: 1.5pt solid var(--ink); padding-bottom: 2pt; }
+  .notice { color: #9a3412; font-style: italic; margin: 2pt 0 10pt; }
+  .meta { color: var(--muted); font-size: 9pt; }
+  .tiles { display: flex; gap: 8pt; margin: 10pt 0; flex-wrap: wrap; }
+  .tile { border: 1pt solid var(--line); border-radius: 6pt; padding: 6pt 10pt; min-width: 92pt; }
+  .tile b { display: block; font-size: 16pt; }
+  .tile span { color: var(--muted); font-size: 8.5pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+  th, td { border-bottom: 0.6pt solid var(--line); padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  .sev { display: inline-block; font-weight: 700; font-size: 8.5pt; padding: 1pt 6pt; border-radius: 3pt; color: #fff; }
+  .Critical { background: var(--crit); } .Major { background: var(--major); } .Minor { background: var(--minor); } .Advisory { background: var(--adv); }
+  .card { border: 1pt solid var(--line); border-radius: 6pt; padding: 8pt 10pt; margin: 10pt 0; break-inside: avoid-page; }
+  .card h3 { font-size: 11pt; margin: 4pt 0 4pt; }
+  .row { display: flex; gap: 6pt; align-items: center; flex-wrap: wrap; font-size: 8.5pt; color: var(--muted); }
+  .route-verify { color: var(--crit); font-weight: 700; }
+  .label { font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 6pt; }
+  .quote { border-left: 2.5pt solid #94a3b8; padding: 2pt 8pt; color: #334155; font-size: 9pt; margin: 3pt 0; }
+  .crops { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt; margin-top: 4pt; }
+  .crops figure { margin: 0; border: 0.6pt solid var(--line); padding: 3pt; }
+  .crops img { width: 100%; max-height: 190pt; object-fit: contain; display: block; }
+  .crops figcaption { font-size: 7.5pt; color: var(--muted); margin-top: 2pt; }
+  ul.ev { margin: 2pt 0 0 14pt; padding: 0; font-size: 9pt; }
+  .PASS { color: #15803d; font-weight: 700; } .FAIL { color: var(--crit); font-weight: 700; } .PENDING { color: var(--minor); font-weight: 700; }
+  .small { font-size: 8.5pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>DPR review — observation report</h1>
+<div class="notice">{{ notice }}</div>
+<div class="meta">Generated {{ stamp }} · {{ docs|length }} documents · {{ results|length }} checks</div>
+
+<div class="tiles">
+  <div class="tile"><b>{{ findings|length }}</b><span>observations</span></div>
+  {% for s in severities %}<div class="tile"><b>{{ sev.get(s, 0) }}</b><span>{{ s }}</span></div>{% endfor %}
+  <div class="tile"><b>{{ routes.get('verify first', 0) }}</b><span>verify first</span></div>
+  <div class="tile"><b>{{ status.get('pass', 0) }}/{{ results|length }}</b><span>checks passed</span></div>
+</div>
+
+<table>
+  <tr><th>#</th><th>Severity</th><th>Observation</th><th>Check</th><th>Route</th></tr>
+  {% for f in findings %}
+  <tr><td>{{ loop.index }}</td><td><span class="sev {{ f.severity }}">{{ f.severity }}</span></td>
+      <td>{{ f.title }}</td><td>{{ f.check_id }}</td>
+      <td class="{{ 'route-verify' if route(f) == 'verify first' else '' }}">{{ route(f) }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Observations</h2>
+{% for f in findings %}{% set i = loop.index %}
+<div class="card">
+  <div class="row"><span class="sev {{ f.severity }}">{{ f.severity }}</span>
+    <span>#{{ i }} · {{ f.check_id }} · {{ f.category.replace('_', ' ') }} · confidence {{ '%.2f'|format(f.confidence) }}</span>
+    <span class="{{ 'route-verify' if route(f) == 'verify first' else '' }}">→ {{ route(f) }}</span></div>
+  <h3>{{ f.title }}</h3>
+  {% if f.observation_text %}<div>{{ f.observation_text }}</div>{% else %}<div>{{ f.description }}</div>{% endif %}
+  {% if f.merged_from %}<div class="small">Combines {{ f.merged_from|length }} checks pointing to the same cause.</div>{% endif %}
+
+  <div class="label">Evidence</div>
+  <ul class="ev">{% for e in f.evidence[:8] %}<li>{{ e.value }} — <span class="small">{{ e.source.label() }}{% if e.note %} · {{ e.note }}{% endif %}</span></li>{% endfor %}
+  {% if f.evidence|length > 8 %}<li class="small">… {{ f.evidence|length - 8 }} more in the Excel register</li>{% endif %}</ul>
+  {% if crops[i] %}<div class="crops">{% for e, p in crops[i] %}
+    <figure><img src="evidence/{{ p.name }}" alt="evidence"><figcaption>{{ e.source.file }} · p.{{ e.source.page }} — {{ e.value[:90] }}</figcaption></figure>
+  {% endfor %}</div>{% endif %}
+
+  <div class="label">Requirement relied on</div>
+  <div>{{ f.requirement or '—' }}</div>
+  {% if f.reference_text %}<div class="quote">“{{ f.reference_text }}”<br><span class="small">{{ f.reference_source.file }} · {{ f.reference_source.chapter or '' }} · p.{{ f.reference_source.page }} (retrieved clause, shown for context)</span></div>{% endif %}
+  <div class="label">Suggested compliance action</div>
+  <div>{{ f.suggested_action }}</div>
+  <div class="small" style="margin-top:4pt">Status: {{ notes[i - 1] }}</div>
+</div>
+{% endfor %}
+
+{% if rejected %}
+<h2>Rejected by the reviewing officer</h2>
+<table><tr><th>Check</th><th>Observation</th><th>Decision and reason</th></tr>
+{% for f in rejected %}<tr><td>{{ f.check_id }}</td><td>{{ f.title }}</td><td>{{ rejected_notes[loop.index0] }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Checks run</h2>
+<table>
+  <tr><th>Check</th><th>Name</th><th>Result</th><th>Detail</th></tr>
+  {% for r in results %}{% set res = 'PENDING' if r.passed is none else ('PASS' if r.passed else 'FAIL') %}
+  <tr><td>{{ r.check_id }}</td><td>{{ r.name }}{% if r.check_id in clauses %}<div class="quote">“{{ clauses[r.check_id][0] }}”<br><span class="small">{{ clauses[r.check_id][1] }}</span></div>{% endif %}</td><td class="{{ res }}">{{ res }}</td><td>{{ r.detail }}</td></tr>
+  {% endfor %}
+</table>
+
+{% if qa %}
+<h2>Reading QA (system's own uncertain readings)</h2>
+<p class="small">Two independent readings of a drawing (vector text and vision) disagreed. These are not DPR deficiencies; the values are not relied on until checked.</p>
+<table><tr><th>Item</th><th>Evidence</th></tr>
+{% for f in qa %}<tr><td>{{ f.title }}</td><td>{% for e in f.evidence %}{{ e.value }} ({{ e.source.label() }})<br>{% endfor %}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Documents reviewed</h2>
+<table><tr><th>#</th><th>File</th><th>Type</th><th>Pages</th></tr>
+{% for d in docs %}<tr><td>{{ d.id }}</td><td>{{ d.filename }}</td><td>{{ d.doc_type }}</td><td>{{ d.page_count }}</td></tr>{% endfor %}
+</table>
+</body>
+</html>

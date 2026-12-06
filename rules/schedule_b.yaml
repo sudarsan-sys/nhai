@@ -1,0 +1,115 @@
+# Machine-checkable requirements, each traced to the clause of the DPR's own Schedule B that states it
+# (Schedule B in turn cites IRC:SP:84-2019 / IRC:119). Thresholds are not hard-coded: `ref` points to the
+# value parsed from Schedule B, so a different project's Schedule B drives the same rules.
+#
+# select : which facts to test           {entity_type, attribute (regex, full match)}
+# where  : filters on the same entity    {title_regex | title_not_regex | sibling: {attr: regex}}
+# expect : {op: eq|min|max|between, value | ref: "entity_type:attribute", ref_max, scale, tol}
+# A rule whose `ref` is not found is reported as PENDING, never as passed.
+
+- id: SB-MED-01
+  title: Median width with NJCB = Schedule B
+  select: {entity_type: tcs_drawing, attribute: "width:median"}
+  where: {title_not_regex: "VUP|UNDERPASS|RE ?WALL|RS ?WALL|FLYOVER|DEPRESSED"}
+  expect: {op: eq, ref: "standard:median_width_njcb_m", scale: 1000, tol: 1}
+  requirement: "Schedule B cl. 1.2.1 (IRC:119-2015 cl. 5.9): median incl. kerb shyness 1.61 m"
+  severity: Major
+  action: Set the median width to the Schedule B value or record an approved deviation.
+
+- id: SB-MED-02
+  title: Median width at underpass approaches = Schedule B
+  select: {entity_type: tcs_drawing, attribute: "width:median"}
+  where: {title_regex: "VUP|UNDERPASS|RE ?WALL|RS ?WALL"}
+  expect: {op: eq, ref: "standard:median_width_underpass_m", scale: 1000, tol: 1}
+  requirement: "Schedule B cl. 1.2.1: at underpasses and their approaches the median shall be 2.50 m"
+  severity: Major
+  action: Set the median width at underpass approaches to the Schedule B value.
+
+- id: SB-PS-01
+  title: Paved shoulder in open-country embankment sections = Schedule B
+  select: {entity_type: tcs_drawing, attribute: "width:paved_shoulder"}
+  where: {title_regex: "EMBANKMENT", title_not_regex: "BUILT"}
+  expect: {op: eq, ref: "standard:paved_shoulder_width_open_m", scale: 1000, tol: 1}
+  requirement: "Schedule B cl. 2.5.5 (IRC:SP:84-2019 cl. 2.6): 1.5 m paved shoulders in open country"
+  severity: Major
+  action: Correct the paved shoulder width.
+
+- id: SB-SLOPE-01
+  title: Embankment side slope not steeper than Schedule B limit
+  select: {entity_type: tcs_drawing, attribute: "side_slope"}
+  where: {title_regex: "EMBANKMENT"}
+  expect: {op: min, ref: "standard:side_slope_max_h"}
+  requirement: "Schedule B p.24, citing IRC:SP:84-2019 cl. 4.2: side slopes not steeper than 2H:1V"
+  severity: Advisory
+  confidence: 0.5   # the drawing reader cannot yet tell whether the slope belongs to the embankment or a drain
+  action: Verify where this slope applies; if it is the embankment, provide a retaining structure or flatten it.
+
+- id: SB-CBR-01
+  title: Design subgrade CBR on drawings within Schedule B range
+  select: {entity_type: tcs_drawing, attribute: "design_cbr_pct"}
+  expect: {op: between, ref: "standard:subgrade_cbr_min_pct", ref_max: "standard:subgrade_cbr_max_pct"}
+  requirement: "Schedule B cl. 5.2.1: subgrade CBR minimum 8 %, maximum 10 %"
+  severity: Major
+  action: Use a design CBR within the Schedule B range.
+
+- id: SB-PAV-01
+  title: Flexible pavement design life ≥ Schedule B minimum
+  select: {entity_type: project, attribute: "pavement_design_life_years"}
+  expect: {op: min, ref: "standard:flexible_design_period_min_years"}
+  requirement: "Schedule B cl. 5.2.1: flexible pavement designed for a minimum design period of 20 years"
+  severity: Critical
+  action: Redesign the pavement for at least the Schedule B design period.
+
+- id: SB-VUP-01
+  title: VUP vertical clearance ≥ Schedule B
+  select: {entity_type: structure, attribute: "vertical_clearance_m"}
+  where: {sibling: {type: "^vup$"}}
+  expect: {op: min, ref: "standard:vup_vertical_clearance_m"}
+  requirement: "Schedule B underpass clearance table (p.7): VUP vertical clearance 5.50 m"
+  severity: Critical
+  action: Increase the vertical clearance to the Schedule B minimum.
+
+- id: SB-VUP-02
+  title: VUP clear span ≥ Schedule B horizontal clearance
+  select: {entity_type: structure, attribute: "clear_span_m"}
+  where: {sibling: {type: "^vup$"}}
+  expect: {op: min, ref: "standard:vup_horizontal_clearance_m"}
+  requirement: "Schedule B underpass clearance table (p.7): VUP horizontal clearance 20.00 m"
+  severity: Critical
+  action: Increase the clear span to the Schedule B minimum.
+
+- id: SB-LVUP-01
+  title: LVUP vertical clearance ≥ Schedule B
+  select: {entity_type: structure, attribute: "vertical_clearance_m"}
+  where: {sibling: {type: "^lvup$"}}
+  expect: {op: min, ref: "standard:lvup_vertical_clearance_m"}
+  requirement: "Schedule B underpass clearance table (p.7): LVUP vertical clearance 4.00 m"
+  severity: Critical
+  action: Increase the vertical clearance to the Schedule B minimum.
+
+- id: SB-LVUP-02
+  title: LVUP clear span ≥ Schedule B horizontal clearance
+  select: {entity_type: structure, attribute: "clear_span_m"}
+  where: {sibling: {type: "^lvup$"}}
+  expect: {op: min, ref: "standard:lvup_horizontal_clearance_m"}
+  requirement: "Schedule B underpass clearance table (p.7): LVUP horizontal clearance 12.00 m"
+  severity: Critical
+  action: Increase the clear span to the Schedule B minimum.
+
+- id: SB-SVUP-01
+  title: SVUP vertical clearance ≥ Schedule B
+  select: {entity_type: structure, attribute: "vertical_clearance_m"}
+  where: {sibling: {type: "^svup$"}}
+  expect: {op: min, ref: "standard:svup_vertical_clearance_m"}
+  requirement: "Schedule B underpass clearance table (p.7): SVUP vertical clearance 4.00 m"
+  severity: Critical
+  action: Increase the vertical clearance to the Schedule B minimum.
+
+- id: SB-SVUP-02
+  title: SVUP clear span ≥ Schedule B horizontal clearance
+  select: {entity_type: structure, attribute: "clear_span_m"}
+  where: {sibling: {type: "^svup$"}}
+  expect: {op: min, ref: "standard:svup_horizontal_clearance_m"}
+  requirement: "Schedule B underpass clearance table (p.7): SVUP horizontal clearance 7.00 m"
+  severity: Critical
+  action: Increase the clear span to the Schedule B minimum.
